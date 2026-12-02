@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#E6F0F8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>千賀デンタル上野マルイ３階 | デジタル診察券</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #DCE5EE;
+      color: #24324A;
+      overflow-x: hidden;
+    }
+
+    /* Mobile-first shell centered cleanly on desktop for GitHub Pages */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #FFFFFF;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(24, 39, 75, 0.16);
+    }
+
+    @media (min-width: 640px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 0;
+      }
+      .app-shell {
+        height: 852px;
+        max-height: 94dvh;
+        border-radius: 38px;
+        box-shadow: 0 25px 60px -12px rgba(24, 39, 75, 0.28), 0 0 0 8px #1E2530;
+      }
+    }
+
+    /* Patient Card Gradient & Geometric Sheen */
+    .patient-card-outer {
+      background: linear-gradient(135deg, #13A89E 0%, #2486AD 50%, #3A64BC 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .patient-card-outer::before {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -10%;
+      width: 75%;
+      height: 160%;
+      background: linear-gradient(115deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.03) 60%, transparent 100%);
+      transform: rotate(18deg);
+      pointer-events: none;
+    }
+
+    .patient-card-outer::after {
+      content: "";
+      position: absolute;
+      bottom: -40%;
+      right: -15%;
+      width: 70%;
+      height: 140%;
+      background: linear-gradient(245deg, rgba(255,255,255,0.14) 0%, transparent 70%);
+      transform: rotate(-12deg);
+      pointer-events: none;
+    }
+
+    .patient-card-inner {
+      background-color: rgba(235, 243, 250, 0.93);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Check-in Primary Gradient Button */
+    .btn-checkin {
+      background: linear-gradient(95deg, #13A89E 0%, #2A81B0 55%, #4665C1 100%);
+      box-shadow: 0 6px 16px rgba(32, 134, 173, 0.25);
+    }
+
+    .btn-checkin:active {
+      transform: scale(0.98);
+    }
+
+    /* QR Secondary Border Button */
+    .btn-qr {
+      background: #FFFFFF;
+      border: 2.5px solid transparent;
+      background-image: linear-gradient(#FFFFFF, #FFFFFF), linear-gradient(95deg, #16A59D 0%, #4466C0 100%);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      box-shadow: 0 4px 12px rgba(42, 102, 188, 0.08);
+    }
+
+    .btn-qr:active {
+      transform: scale(0.98);
+    }
+
+    /* Grid Icon Circle */
+    .menu-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(36, 50, 74, 0.08), 0 1px 3px rgba(36, 50, 74, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .menu-item:active .menu-circle {
+      transform: scale(0.93);
+      box-shadow: 0 2px 6px rgba(36, 50, 74, 0.12);
+    }
+
+    /* Screen Transitions */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background-color: #FFFFFF;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      will-change: transform, opacity;
+      z-index: 10;
+    }
+
+    .screen.hidden-right {
+      transform: translateX(100%);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .screen.hidden-tab {
+      display: none;
+    }
+
+    .screen.active {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Custom Scrollbar */
+    .scroll-area {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Bottom Action Sheet Animation */
+    .sheet-backdrop {
+      transition: opacity 0.24s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-hidden {
+      pointer-events: none;
+    }
+    .sheet-hidden .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sheet-hidden .sheet-panel {
+      transform: translateY(110%);
+    }
+
+    /* Active Bottom Tab Top Indicator */
+    .tab-indicator-left,
+    .tab-indicator-right {
+      background: linear-gradient(90deg, #13A89E, #3B66BC);
+    }
+
+    /* Scanner pulse animation */
+    @keyframes scanLine {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(156px); }
+    }
+    .animate-scan {
+      animation: scanLine 2.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- ==================== SCREEN 1: 診察券 (HOME) ==================== -->
+    <div id="screen-home" class="screen active" style="background-color: #FFFFFF;">
+      <!-- Top Curved Pale Blue Area -->
+      <div class="relative w-full pt-8 pb-7 px-5" style="background-color: #E6F0F8; border-bottom-left-radius: 50% 24px; border-bottom-right-radius: 50% 24px;">
+        <!-- Clinic Title Badge -->
+        <div class="mt-2 mb-4 inline-block bg-white/75 px-2.5 py-1 rounded-[4px]">
+          <h1 class="text-[21px] font-bold tracking-tight text-[#2B3A55] leading-tight">千賀デンタル上野マルイ３階</h1>
+        </div>
+
+        <!-- Patient Card -->
+        <div class="patient-card-outer rounded-[14px] p-[9px] shadow-md">
+          <!-- Top Inner Box: User Info -->
+          <div class="patient-card-inner rounded-[8px] px-4 py-3.5 flex items-center gap-3.5 relative z-10 mb-[7px]">
+            <!-- Avatar with + badge -->
+            <button onclick="navigateTo('screen-family')" class="relative flex-shrink-0 focus:outline-none" aria-label="家族切替・追加">
+              <div class="w-[62px] h-[62px] rounded-full bg-[#33425B] flex items-center justify-center overflow-hidden">
+                <svg class="w-11 h-11 text-white mt-1.5" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="8" r="4.2" />
+                  <path d="M4 20.5c0-4.2 3.6-7 8-7s8 2.8 8 7" />
+                </svg>
+              </div>
+              <span class="absolute -bottom-0.5 -right-0.5 w-[24px] h-[24px] rounded-full bg-[#2B85E4] text-white flex items-center justify-center text-[17px] font-bold leading-none shadow">
+                +
+              </span>
+            </button>
+
+            <!-- Name & Card Number -->
+            <div class="min-w-0 flex-1">
+              <div class="flex items-baseline gap-2">
+                <span id="homePatientName" class="text-[21px] font-bold text-[#1D2939] tracking-wide truncate">藤田 裕介</span>
+                <span class="text-[13px] font-medium text-[#344054]">様</span>
+              </div>
+              <div class="mt-1 text-[14px] font-medium text-[#2B3A55]">
+                診察券番号：<span id="homePatientId" class="font-bold text-[#1D2939]">977</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Inner Box: Last Visit (2026年10月9日(金)) & Current Booking -->
+          <div class="patient-card-inner rounded-[8px] px-3.5 py-3 relative z-10">
+            <div class="flex items-center justify-center gap-2.5 flex-wrap">
+              <span class="border border-[#2B3A55] text-[#2B3A55] text-[12px] font-bold px-2 py-0.5 rounded-[4px] leading-tight">最終来院日</span>
+              <div class="text-[#1D2939] font-bold tracking-tight flex items-baseline gap-1">
+                <span class="text-[20px]">2026</span>
+                <span class="text-[12px] font-medium">年</span>
+                <span class="text-[20px]">10</span>
+                <span class="text-[12px] font-medium">月</span>
+                <span class="text-[20px]">9</span>
+                <span class="text-[12px] font-medium">日</span>
+                <span class="text-[15px] ml-0.5">(金)</span>
+              </div>
+            </div>
+            <div id="homeBookingStatus" class="mt-1.5 text-center text-[14.5px] font-bold text-[#24324A]">
+              現在の予約はありません
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons: チェックイン & QRコード -->
+        <div class="grid grid-cols-2 gap-3.5 mt-4">
+          <button onclick="openCheckinModal()" class="btn-checkin h-[54px] rounded-[11px] text-white font-bold text-[16px] flex items-center justify-center gap-2 transition-transform">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+              <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+              <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
+              <path d="M8 20H6a2 2 0 0 1-2-2v-2" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+            </svg>
+            <span>チェックイン</span>
+          </button>
+
+          <button onclick="navigateTo('screen-qr')" class="btn-qr h-[54px] rounded-[11px] font-bold text-[16px] flex items-center justify-center gap-2 transition-transform">
+            <svg class="w-6 h-6 text-[#2399A8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2M19 14h2" stroke-linecap="round" />
+            </svg>
+            <span class="bg-gradient-to-r from-[#17A29E] to-[#4168BE] bg-clip-text text-transparent">QRコード</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 7-Icon Grid Menu -->
+      <div class="flex-1 scroll-area px-5 pt-6 pb-24">
+        <div class="grid grid-cols-4 gap-y-6 gap-x-2">
+          <!-- 1. お知らせ -->
+          <button onclick="navigateTo('screen-notices')" class="menu-item flex flex-col items-center gap-2 focus:outline-none">
+            <div class="menu-circle relative">
+              <svg class="w-7 h-7 text-[#2E7AD1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span id="noticeBadgeDot" class="absolute top-3.5 right-3.5 w-2 h-2 rounded-full bg-[#13A89E]"></span>
+            </div>
+            <span class="text-[11.5px] font-bold text-[#2B3A55] tracking-tight">お知らせ</span>
+          </button>
+
+          <!-- 2. 予約/履歴 -->
+          <button onclick="openBookingHistory('bookings')" class="menu-item flex flex-col items-center gap-2 focus:outline-none">
+            <div class="menu-circle">
+              <svg class="w-7 h-7 text-[#2693B8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="16" height="16" rx="2.5" />
+                <line x1="15" y1="2" x2="15" y2="6" />
+                <line x1="7" y1="2" x2="7" y2="6" />
+                <line x1="3" y1="9" x2="19" y2="9" />
+                <circle cx="18" cy="18" r="4" fill="#FFFFFF" stroke="none" />
+                <line x1="18" y1="15.5" x2="18" y2="20.5" stroke="#2693B8" stroke-width="2" />
+                <line x1="15.5" y1="18" x2="20.5" y2="18" stroke="#2693B8" stroke-width="2" />
+              </svg>
+            </div>
+            <span class="text-[11.5px] font-bold text-[#2B3A55] tracking-tight">予約/履歴</span>
+          </button>
+
+          <!-- 3. Medical Box -->
+          <button onclick="navigateTo('screen-medical-box')" class="menu-item flex flex-col items-center gap-2 focus:outline-none">
+            <div class="menu-circle">
+              <svg class="w-7 h-7 text-[#3775C8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </div>
+            <span class="text-[11.5px] font-bold text-[#2B3A55] tracking-tight">Medical Box</span>
+          </button>
+
+          <!-- 4. ケアグッズ -->
+          <button onclick="navigateTo('screen-care-goods')" class="menu-item flex flex-col items-center gap-2 focus:outline-none">
+            <div class="menu-circle">
+              <svg class="w-7 h-7 text-[#2A84C2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 18h18" />
+                <rect x="8" y="13" width="11" height="5" rx="1" />
+                <line x1="11" y1="13" x2="11" y2="16" />
+                <line x1="14" y1="13" x2="14" y2="16" />
+                <line x1="17" y1="13" x2="17" y2="16" />
+                <circle cx="10" cy="8" r="1.5" />
+                <circle cx="15.5" cy="6.5" r="2" />
+              </svg>
+            </div>
+            <span class="text-[11.5px] font-bold text-[#2B3A55] tracking-tight">ケアグッズ</span>
+          </button>
+
+          <!-- 5. 家族登録 -->
+          <button onclick="navigateTo('screen-family')" class="menu-item flex flex-col items-center gap-2 focus:outline-none">
+            <div class="menu-circle">
+              <svg class="w-7 h-7 text-[#3775C8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="8" r="3.2" />
+                <path d="M3 19c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5" />
+                <circle cx="16.5" cy="9.5" r="2.5" />
+                <path d="M16 14.2c2.5.3 4.5 2.1 4.5 4.8" />
+              </svg>
+            </div>
+            <span class="text-[11.5px] font-bold text-[#2B3A55] tracking-tight">家族登録</span>
+          </button>
+
+          <!-- 6. 医院情報 -->
+          <button onclick="navigateTo('screen-clinic-info')" class="menu-item flex flex-col items-center gap-2 focus:outline-none">
+            <div class="menu-circle">
+              <svg class="w-7 h-7 text-[#2597B4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="10" height="16" rx="1.5" />
+                <path d="M14 10h4a2 2 0 0 1 2 2v8h-6" />
+                <line x1="9" y1="7.5" x2="9" y2="11.5" />
+                <line x1="7" y1="9.5" x2="11" y2="9.5" />
+                <line x1="8" y1="15" x2="10" y2="15" />
+                <line x1="16.5" y1="14" x2="17.5" y2="14" />
+              </svg>
+            </div>
+            <span class="text-[11.5px] font-bold text-[#2B3A55] tracking-tight">医院情報</span>
+          </button>
+
+          <!-- 7. 電話 -->
+          <button onclick="openPhoneSheet()" class="menu-item flex flex-col items-center gap-2 focus:outline-none">
+            <div class="menu-circle">
+              <svg class="w-7 h-7 text-[#2A84C2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+            </div>
+            <span class="text-[11.5px] font-bold text-[#2B3A55] tracking-tight">電話</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 2: マイページ (MY PAGE) ==================== -->
+    <div id="screen-mypage" class="screen hidden-tab" style="background-color: #FFFFFF;">
+      <!-- Top Curved Pale Blue Header -->
+      <div class="w-full pt-10 pb-8 px-6" style="background-color: #E6F0F8; border-bottom-left-radius: 50% 24px; border-bottom-right-radius: 50% 24px;">
+        <h1 class="text-[22px] font-bold text-[#3B4F72] tracking-tight">アカウント登録</h1>
+        <p class="mt-2.5 text-[13.5px] leading-relaxed text-[#4E6182]">
+          Googleアカウント、Appleでサインインしましょう。「機種変更」ができます。
+        </p>
+
+        <!-- Account Status Banner (Shown when logged in) -->
+        <div id="authStatusBanner" class="hidden mt-4 bg-white/90 border border-[#BBD4EC] rounded-[12px] px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold text-[#13A89E]">連携済みアカウント</div>
+            <div id="authProviderText" class="text-[14px] font-bold text-[#24324A]">Googleアカウント連携中</div>
+          </div>
+          <button onclick="logoutAccount()" class="text-[12px] font-bold text-[#64748B] underline px-2 py-1">解除</button>
+        </div>
+
+        <!-- Sign-in Buttons -->
+        <div id="authButtonsContainer" class="mt-6 space-y-3.5 px-2">
+          <button onclick="signInWith('Google')" class="w-full h-[50px] rounded-full bg-white border border-[#24324A]/60 flex items-center justify-center gap-3 shadow-sm active:scale-[0.99] transition-transform">
+            <svg class="w-5 h-5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+            </svg>
+            <span class="text-[15.5px] font-bold text-[#1D2939]">Googleでログイン</span>
+          </button>
+
+          <button onclick="signInWith('Apple')" class="w-full h-[50px] rounded-full bg-[#0A0A0A] text-white flex items-center justify-center gap-3 shadow-sm active:scale-[0.99] transition-transform">
+            <svg class="w-5 h-5 fill-current mb-0.5" viewBox="0 0 24 24">
+              <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
+            </svg>
+            <span class="text-[15.5px] font-bold">Appleでサインイン</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- その他 Section -->
+      <div class="flex-1 scroll-area pt-6 pb-24">
+        <div class="px-5 pb-2 text-[15px] font-bold text-[#24324A]">その他</div>
+        <div class="divide-y divide-[#EDF2F7] border-b border-[#EDF2F7]">
+          <button onclick="openInfoModal('機種変更について', 'GoogleアカウントまたはApple IDで事前にサインインしていただくことで、新しいスマートフォンにアプリをインストール後、同じアカウントでログインするだけで診察券番号（977）や通院履歴データをそのまま引き継ぐことができます。')" class="w-full px-5 py-4 flex items-center justify-between text-left active:bg-[#F8FAFC]">
+            <span class="text-[15px] text-[#24324A]">機種変更について</span>
+            <svg class="w-4 h-4 text-[#4E6182]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+
+          <button onclick="openInfoModal('バージョン情報', 'アプリバージョン：2.14.0 (Build 202610)\n対応医院：千賀デンタルクリニックグループ\n端末ID：SDC-UENO-0977')" class="w-full px-5 py-4 flex items-center justify-between text-left active:bg-[#F8FAFC]">
+            <span class="text-[15px] text-[#24324A]">バージョン情報</span>
+            <svg class="w-4 h-4 text-[#4E6182]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+
+          <button onclick="openInfoModal('利用規約', '本アプリは千賀デンタル上野マルイ３階にご来院される患者様向けのデジタル診察券サービスです。予約の変更・キャンセルは診療時間内にお電話またはアプリよりお手続きください。')" class="w-full px-5 py-4 flex items-center justify-between text-left active:bg-[#F8FAFC]">
+            <span class="text-[15px] text-[#24324A]">利用規約</span>
+            <svg class="w-4 h-4 text-[#4E6182]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+
+          <button onclick="openInfoModal('プライバシーポリシー', '当院は患者様の個人情報（氏名、診察券番号、予約・通院履歴、口腔内写真データ等）を医療提供および予約管理の目的のみに使用し、厳重に管理いたします。')" class="w-full px-5 py-4 flex items-center justify-between text-left active:bg-[#F8FAFC]">
+            <span class="text-[15px] text-[#24324A]">プライバシーポリシー</span>
+            <svg class="w-4 h-4 text-[#4E6182]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+
+          <button onclick="openInfoModal('よくある質問', 'Q. チェックインはどうすればよいですか？\nA. ご来院時に受付の専用タブレットへ「QRコード」をかざすか、「チェックイン」ボタンからカメラを起動して受付QRを読み取ってください。\n\nQ. 家族の診察券も登録できますか？\nA. ホーム画面の「家族登録」または診察券アイコン右下の「＋」ボタンから追加できます。')" class="w-full px-5 py-4 flex items-center justify-between text-left active:bg-[#F8FAFC]">
+            <span class="text-[15px] text-[#24324A]">よくある質問</span>
+            <svg class="w-4 h-4 text-[#4E6182]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PERSISTENT BOTTOM TAB BAR ==================== -->
+    <nav id="bottomTabBar" class="absolute bottom-0 inset-x-0 h-[72px] bg-[#EBF3FA] border-t border-[#D8E5F2] grid grid-cols-2 z-20">
+      <div id="tabLineLeft" class="tab-indicator-left absolute top-0 left-0 w-1/2 h-[3px] transition-all duration-200"></div>
+      <div id="tabLineRight" class="tab-indicator-right absolute top-0 right-0 w-1/2 h-[3px] opacity-0 transition-all duration-200"></div>
+
+      <!-- Tab 1: 診察券 -->
+      <button onclick="switchMainTab('home')" id="tabBtnHome" class="flex flex-col items-center justify-center gap-1 pt-1 focus:outline-none">
+        <svg id="tabIconHome" class="w-7 h-7 text-[#2190AC]" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+          <circle cx="8.5" cy="10.5" r="2.1" fill="#EBF3FA" />
+          <path d="M5 15.8c0-1.8 1.6-3 3.5-3s3.5 1.2 3.5 3" fill="#EBF3FA" />
+          <rect x="14" y="9.5" width="5" height="1.7" rx="0.8" fill="#EBF3FA" />
+          <rect x="14" y="12.8" width="5" height="1.7" rx="0.8" fill="#EBF3FA" />
+        </svg>
+        <span id="tabLabelHome" class="text-[11px] font-bold text-[#2190AC]">診察券</span>
+      </button>
+
+      <!-- Tab 2: マイページ -->
+      <button onclick="switchMainTab('mypage')" id="tabBtnMypage" class="flex flex-col items-center justify-center gap-1 pt-1 focus:outline-none">
+        <svg id="tabIconMypage" class="w-7 h-7 text-[#4B5B76]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="9.5" r="2.8" fill="currentColor" stroke="none" />
+          <path d="M6.8 18.2c1.1-2.3 3-3.5 5.2-3.5s4.1 1.2 5.2 3.5" fill="currentColor" stroke="none" />
+        </svg>
+        <span id="tabLabelMypage" class="text-[11px] font-bold text-[#4B5B76]">マイページ</span>
+      </button>
+    </nav>
+
+    <!-- ==================== SUBSCREEN: QRコード ==================== -->
+    <div id="screen-qr" class="screen hidden-right" style="background-color: #8CA3C3;">
+      <header class="w-full pt-8 pb-3 px-4 flex items-center justify-between relative text-[#1E2B42]">
+        <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full active:bg-black/5" aria-label="戻る">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <div class="text-center">
+          <div class="text-[17px] font-bold leading-tight">QRコード</div>
+          <div class="text-[12.5px] font-medium text-[#2B3A55]">千賀デンタル上野マルイ３階</div>
+        </div>
+        <div class="w-10"></div>
+      </header>
+
+      <div class="px-10 pt-5 flex-1 flex flex-col items-center relative z-10">
+        <div class="w-full max-w-[290px] bg-white rounded-[22px] pt-6 pb-8 px-6 shadow-lg flex flex-col items-center">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 rounded-full bg-[#33425B] flex items-center justify-center overflow-hidden">
+              <svg class="w-6 h-6 text-white mt-1" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="8" r="4.2" />
+                <path d="M4 20.5c0-4.2 3.6-7 8-7s8 2.8 8 7" />
+              </svg>
+            </div>
+            <span id="qrPatientName" class="text-[17px] font-bold text-[#24324A]">藤田 裕介</span>
+          </div>
+
+          <!-- Crisp SVG QR Code -->
+          <div class="w-[184px] h-[184px] p-1">
+            <svg viewBox="0 0 29 29" class="w-full h-full" shape-rendering="crispEdges">
+              <rect width="29" height="29" fill="#FFFFFF" />
+              <path fill="#14233C" d="M2 2h7v7H2V2zm1 1v5h5V3H3zm1 1h3v3H4V4z" />
+              <path fill="#14233C" d="M20 2h7v7h-7V2zm1 1v5h5V3h-5zm1 1h3v3h-3V4z" />
+              <path fill="#14233C" d="M2 20h7v7H2v-7zm1 1v5h5v-5H3zm1 1h3v3H4v-3z" />
+              <path fill="#14233C" d="
+                M11 2h2v1h-2V2zm4 0h1v2h-1V2zm2 1h2v2h-2V3zm-6 2h2v2h-2V5zm4 1h2v1h-2V6zm-3 2h1v3h-1V8zm3 0h3v2h-3V8zm-5 2h1v2h-1v-2z
+                M2 11h2v1H2v-1zm4 0h3v2H6v-2zm5 0h2v3h-2v-3zm4 1h2v2h-2v-2zm4-1h2v1h-2v-1zm4 0h4v2h-4v-2z
+                M3 14h2v2H3v-2zm4 0h1v3H7v-3zm3 1h3v1h-3v-1zm5 0h2v3h-2v-3zm4-1h3v2h-3v-2zm5 1h3v3h-3v-3z
+                M2 17h3v1H2v-1zm7 0h2v2H9v-2zm3 1h2v2h-2v-2zm6 0h2v1h-2v-1zm4 1h2v2h-2v-2z
+                M11 20h1v3h-1v-3zm3 1h2v1h-2v-1zm3-1h3v2h-3v-2zm5 1h2v2h-2v-2z
+                M11 25h2v2h-2v-2zm4-1h2v3h-2v-3zm4 1h2v2h-2v-2zm3-2h3v2h-3v-2zm2 3h3v1h-3v-1z
+              " />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Winter Village & Tooth Houses Illustration -->
+      <div class="w-full pointer-events-none select-none mt-auto">
+        <svg viewBox="0 0 390 190" class="w-full h-auto block" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 115 Q65 95 130 122 L190 72 L265 128 Q330 96 390 118 L390 190 L0 190 Z" fill="#9BB1CF" />
+          <path d="M0 122 Q70 105 140 135 M190 72 L255 126 M265 128 Q325 102 390 124" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.8" />
+          <polygon points="150,82 122,165 178,165" fill="#7D96B8" />
+          <path d="M150 82 L130 145 M150 82 L150 155 M150 82 L170 145" stroke="#FFFFFF" stroke-width="1.3" stroke-dasharray="2 3" />
+          <polygon points="195,92 172,165 218,165" fill="#8DA5C4" />
+          <circle cx="95" cy="115" r="24" fill="#EBF2F8" />
+          <path d="M95 138 L95 102 M95 122 L83 110 M95 116 L107 105" stroke="#9B4B5A" stroke-width="2" stroke-linecap="round" />
+          <circle cx="83" cy="108" r="2" fill="#9B4B5A" />
+          <circle cx="107" cy="104" r="2" fill="#9B4B5A" />
+          <path d="M28 142 L58 112 L88 142 L82 188 L34 188 Z" fill="#9E4A59" />
+          <path d="M25 144 L58 110 L91 144 L76 144 L58 128 L40 144 Z" fill="#FFFFFF" />
+          <rect x="48" y="150" width="20" height="18" fill="#6F8EB8" stroke="#FFFFFF" stroke-width="2" />
+          <line x1="58" y1="150" x2="58" y2="168" stroke="#FFFFFF" stroke-width="1.5" />
+          <line x1="48" y1="159" x2="68" y2="159" stroke="#FFFFFF" stroke-width="1.5" />
+          <path d="M148 132 Q165 138 182 132 Q206 125 204 148 Q202 165 194 188 L178 188 L173 170 L166 170 L161 188 L144 188 Q136 165 134 148 Q132 125 148 132 Z" fill="#FFFFFF" />
+          <rect x="160" y="146" width="18" height="16" fill="#B5C7DE" />
+          <line x1="169" y1="146" x2="169" y2="162" stroke="#FFFFFF" stroke-width="1.5" />
+          <line x1="160" y1="154" x2="178" y2="154" stroke="#FFFFFF" stroke-width="1.5" />
+          <path d="M196 125 L214 106 L232 125 L232 188 L196 188 Z" fill="#9E4A59" />
+          <path d="M194 126 L214 104 L234 126 Z" fill="#FFFFFF" />
+          <rect x="208" y="132" width="12" height="14" rx="5" fill="#FFFFFF" />
+          <path d="M232 140 L252 120 L272 140 L272 188 L232 188 Z" fill="#9E4A59" />
+          <path d="M229 141 L252 118 L275 141 Z" fill="#FFFFFF" />
+          <rect x="245" y="150" width="14" height="16" fill="#B5C7DE" stroke="#FFFFFF" stroke-width="1.5" />
+          <path d="M294 134 Q306 138 318 134 Q332 130 330 146 L326 172 L316 172 L312 160 L306 160 L302 172 L292 172 L288 146 Q286 130 294 134 Z" fill="#FFFFFF" />
+          <rect x="304" y="143" width="10" height="10" fill="#9EB3CE" />
+          <path d="M88 188 L122 152 L156 188 Z" fill="#C6D6E8" stroke="#FFFFFF" stroke-width="3" />
+          <path d="M265 188 Q315 152 375 188 Z" fill="#8EA5C4" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- ==================== SUBSCREEN: 予約/履歴 ==================== -->
+    <div id="screen-booking-history" class="screen hidden-right" style="background-color: #FFFFFF;">
+      <header class="w-full pt-8 pb-3 px-4 flex items-center justify-between bg-[#E6F0F8]">
+        <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full active:bg-black/5" aria-label="戻る">
+          <svg class="w-6 h-6 text-[#1E2B42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <div class="text-center">
+          <div class="text-[17px] font-bold text-[#1E2B42] leading-tight">予約/履歴</div>
+          <div class="text-[12.5px] font-medium text-[#3B4F72]">千賀デンタル上野マルイ３階</div>
+        </div>
+        <div class="w-10"></div>
+      </header>
+
+      <!-- Segmented Tabs -->
+      <div class="px-3 pt-3 pb-2 bg-white">
+        <div class="bg-[#DCE1E9] p-1 rounded-[9px] grid grid-cols-2">
+          <button id="segTabBookings" onclick="switchBookingTab('bookings')" class="py-2 rounded-[7px] text-[14.5px] font-bold bg-[#0D6EBD] text-white shadow-sm transition-all">
+            予約一覧
+          </button>
+          <button id="segTabHistory" onclick="switchBookingTab('history')" class="py-2 rounded-[7px] text-[14.5px] font-bold text-[#42526E] transition-all">
+            通院履歴
+          </button>
+        </div>
+      </div>
+
+      <!-- Patient Mini Profile -->
+      <div class="px-5 py-3 flex items-center gap-3.5 bg-white">
+        <div class="w-[52px] h-[52px] rounded-full bg-[#33425B] flex items-center justify-center overflow-hidden flex-shrink-0">
+          <svg class="w-9 h-9 text-white mt-1.5" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="8" r="4.2" />
+            <path d="M4 20.5c0-4.2 3.6-7 8-7s8 2.8 8 7" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="bhPatientName" class="text-[17px] font-bold text-[#1D2939]">藤田 裕介</span>
+            <span class="text-[12px] text-[#4E6182]">様</span>
+          </div>
+          <div id="bhPatientId" class="text-[16px] font-medium text-[#24324A] mt-0.5">977</div>
+        </div>
+      </div>
+
+      <!-- Tab Panel 1: 予約一覧 -->
+      <div id="panelBookings" class="px-4 pt-1 pb-6 border-b border-[#E2E8F0]">
+        <div id="bookingsListContainer">
+          <div class="bg-[#EAEEF5] rounded-[8px] px-4 py-3 text-[15px] text-[#334155]">
+            予約情報がありません
+          </div>
+        </div>
+
+        <div class="mt-5 px-3">
+          <button onclick="openNewBookingModal()" class="w-full h-[50px] rounded-full bg-[#0D6EBD] text-white font-bold text-[15.5px] shadow-sm active:scale-[0.99] transition-transform">
+            新規予約
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Panel 2: 通院履歴 (2026年10月9日(金)へ同期) -->
+      <div id="panelHistory" class="hidden px-4 pt-1 pb-6 border-b border-[#E2E8F0]">
+        <div class="bg-[#E6F1FC] rounded-[8px] px-4 py-3 text-[15px] font-medium text-[#24324A]">
+          最終来院日：2026年10月9日 (金)
+        </div>
+
+        <div class="mt-5 px-3">
+          <button onclick="navigateTo('screen-visit-history-list')" class="w-full h-[50px] rounded-full bg-white border border-[#0D6EBD] text-[#0D6EBD] font-bold text-[15.5px] active:bg-[#F0F7FF] transition-colors">
+            通院履歴確認
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 bg-white"></div>
+    </div>
+
+    <!-- ==================== SUBSCREEN: 通院履歴確認 ==================== -->
+    <div id="screen-visit-history-list" class="screen hidden-right" style="background-color: #FFFFFF;">
+      <header class="w-full pt-8 pb-3 px-4 flex items-center justify-between bg-[#E6F0F8]">
+        <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full active:bg-black/5" aria-label="戻る">
+          <svg class="w-6 h-6 text-[#1E2B42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <div class="text-center">
+          <div class="text-[17px] font-bold text-[#1E2B42] leading-tight">通院履歴確認</div>
+          <div class="text-[12.5px] font-medium text-[#3B4F72]">千賀デンタル上野マルイ３階</div>
+        </div>
+        <div class="w-10"></div>
+      </header>
+
+      <div class="px-5 py-3.5 flex items-center gap-3.5 border-b border-[#E2E8F0] bg-white">
+        <div class="w-[52px] h-[52px] rounded-full bg-[#33425B] flex items-center justify-center overflow-hidden flex-shrink-0">
+          <svg class="w-9 h-9 text-white mt-1.5" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="8" r="4.2" />
+            <path d="M4 20.5c0-4.2 3.6-7 8-7s8 2.8 8 7" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="vhPatientName" class="text-[17px] font-bold text-[#1D2939]">藤田 裕介</span>
+            <span class="text-[12px] text-[#4E6182]">様</span>
+          </div>
+          <div id="vhPatientId" class="text-[16px] font-medium text-[#24324A] mt-0.5">977</div>
+        </div>
+      </div>
+
+      <div id="visitHistoryItems" class="flex-1 scroll-area divide-y divide-[#E2E8F0] bg-white pb-8"></div>
+    </div>
+
+    <!-- ==================== SUBSCREEN: 医院情報 ==================== -->
+    <div id="screen-clinic-info" class="screen hidden-right" style="background-color: #FFFFFF;">
+      <header class="w-full pt-8 pb-3 px-4 flex items-center justify-between bg-[#E6F0F8]">
+        <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full active:bg-black/5" aria-label="戻る">
+          <svg class="w-6 h-6 text-[#1E2B42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <div class="text-center">
+          <div class="text-[17px] font-bold text-[#1E2B42] leading-tight">医院情報</div>
+          <div class="text-[12.5px] font-medium text-[#3B4F72]">千賀デンタル上野マルイ３階</div>
+        </div>
+        <div class="w-10"></div>
+      </header>
+
+      <div class="flex-1 scroll-area px-5 pt-5 pb-10">
+        <h2 class="text-[20px] font-bold text-[#1E2B42] tracking-tight">千賀デンタル上野マルイ３階</h2>
+        <p class="mt-2 text-[14.5px] text-[#334155]">土日祝日も診療！痛みの少ない治療を</p>
+
+        <div class="mt-3.5 bg-[#E6F2FC] rounded-[10px] px-3.5 py-3 flex items-start gap-2.5">
+          <svg class="w-5 h-5 text-[#1B85E5] flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
+          </svg>
+          <div class="text-[14px] font-medium text-[#1877D2] leading-snug">
+            〒110-0005　東京都台東区上野6-15-1　上野マルイ3F
+          </div>
+        </div>
+
+        <div class="mt-4 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-[24px] h-[24px] rounded-[4px] bg-[#45AD9F] text-white text-[13px] font-bold flex items-center justify-center">営</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-[24px] h-[24px] rounded-[4px] bg-[#9BA6BE] text-white text-[13px] font-bold flex items-center justify-center">休</span>
+          </div>
+        </div>
+
+        <div class="mt-4 border border-[#DCE3EC] overflow-hidden">
+          <table class="w-full border-collapse text-center">
+            <thead>
+              <tr class="border-b border-[#DCE3EC] text-[14px] text-[#334155]">
+                <th class="py-2 font-normal border-r border-[#DCE3EC] w-[32%]"></th>
+                <th class="py-2 font-normal border-r border-[#DCE3EC]">月</th>
+                <th class="py-2 font-normal border-r border-[#DCE3EC]">火</th>
+                <th class="py-2 font-normal border-r border-[#DCE3EC]">水</th>
+                <th class="py-2 font-normal border-r border-[#DCE3EC]">木</th>
+                <th class="py-2 font-normal border-r border-[#DCE3EC]">金</th>
+                <th class="py-2 font-normal border-r border-[#DCE3EC]">土</th>
+                <th class="py-2 font-normal">日</th>
+              </tr>
+            </thead>
+            <tbody class="text-[14.5px] text-[#24324A]">
+              <tr class="border-b border-[#DCE3EC]">
+                <td class="py-3 border-r border-[#DCE3EC]">午前</td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+              </tr>
+              <tr>
+                <td class="py-3 border-r border-[#DCE3EC]">午後</td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3 border-r border-[#DCE3EC]"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+                <td class="py-3"><span class="inline-block w-3.5 h-3.5 rounded-full bg-[#247AE6]"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-5">
+          <div class="flex items-center gap-2 text-[14.5px] font-bold text-[#24324A]">
+            <svg class="w-4 h-4 text-[#24324A]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z" />
+            </svg>
+            <span>医院ホームページ</span>
+          </div>
+          <a href="https://www.senga-dc-ueno.com/" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-[14.5px] text-[#2874C8] hover:underline break-all">
+            https://www.senga-dc-ueno.com/
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SUBSCREEN: ケアグッズ ==================== -->
+    <div id="screen-care-goods" class="screen hidden-right" style="background-color: #FFFFFF;">
+      <header class="w-full pt-8 pb-3 px-4 flex items-center justify-between bg-[#E6F0F8]">
+        <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full active:bg-black/5" aria-label="戻る">
+          <svg class="w-6 h-6 text-[#1E2B42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <div class="text-center">
+          <div class="text-[17px] font-bold text-[#1E2B42] leading-tight">ケアグッズ</div>
+          <div class="text-[12.5px] font-medium text-[#3B4F72]">千賀デンタル上野マルイ３階</div>
+        </div>
+        <div class="w-10"></div>
+      </header>
+
+      <div class="px-5 pt-16 flex-1">
+        <div class="w-full bg-[#E3F1F3] rounded-[20px] px-6 py-12 flex flex-col items-center text-center">
+          <p class="text-[16px] font-medium text-[#4A5A70] mb-6">
+            医院からの提案商品が表示されます
+          </p>
+
+          <svg viewBox="0 0 220 150" class="w-[185px] h-auto">
+            <path d="M32 104 L68 104 L68 118 L152 108 L146 140 L34 140 Z" fill="#FFFFFF" stroke="#6298D2" stroke-width="2" stroke-linejoin="round" />
+            <path d="M40 104 L40 94 Q40 90 44 90 L47 90 L47 95" fill="none" stroke="#6298D2" stroke-width="2" stroke-linecap="round" />
+            <path d="M52 104 L54 68 Q56 58 68 58 L82 58 Q92 58 94 70 L95 104 Z" fill="#89C2EB" stroke="#6298D2" stroke-width="2" />
+            <rect x="65" y="25" width="22" height="30" rx="10" fill="#FFFFFF" stroke="#6298D2" stroke-width="2" />
+            <path d="M65 32 Q76 23 87 32 L87 28 Q76 20 65 28 Z" fill="#F2C249" />
+            <rect x="70" y="34" width="7" height="6" rx="1.5" fill="none" stroke="#6298D2" stroke-width="1.6" />
+            <rect x="79" y="34" width="7" height="6" rx="1.5" fill="none" stroke="#6298D2" stroke-width="1.6" />
+            <line x1="77" y1="37" x2="79" y2="37" stroke="#6298D2" stroke-width="1.6" />
+            <path d="M74 46 Q78 49 82 46" fill="none" stroke="#6298D2" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M84 72 L96 58 L93 52" fill="none" stroke="#6298D2" stroke-width="2" stroke-linecap="round" />
+            <path d="M92 78 L112 64" fill="none" stroke="#6298D2" stroke-width="2" stroke-linecap="round" />
+            <line x1="106" y1="42" x2="122" y2="66" stroke="#D9534F" stroke-width="3.5" stroke-linecap="round" />
+            <rect x="101" y="38" width="7" height="4" rx="1" transform="rotate(-34 101 38)" fill="#FFFFFF" stroke="#6298D2" stroke-width="1.5" />
+            <line x1="100" y1="30" x2="100" y2="26" stroke="#6298D2" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="108" y1="31" x2="111" y2="28" stroke="#6298D2" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="94" y1="35" x2="90" y2="33" stroke="#6298D2" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M116 112 Q122 86 144 86 L156 96 L150 112 Z" fill="#89C2EB" stroke="#6298D2" stroke-width="2" />
+            <path d="M118 112 L126 92 L138 94 L132 112 Z" fill="#F8D7DA" stroke="#6298D2" stroke-width="1.5" />
+            <circle cx="144" cy="70" r="13" fill="#FFFFFF" stroke="#6298D2" stroke-width="2" />
+            <path d="M142 57 Q162 56 160 76 Q158 84 150 82 Q152 68 140 64 Z" fill="#F2C249" stroke="#6298D2" stroke-width="1.5" />
+            <path d="M135 72 Q138 74 140 72" fill="none" stroke="#6298D2" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M156 76 Q168 76 166 92 L152 110" fill="#89C2EB" stroke="#6298D2" stroke-width="2" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SUBSCREEN: お知らせ ==================== -->
+    <div id="screen-notices" class="screen hidden-right" style="background-color: #FFFFFF;">
+      <header class="w-full pt-8 pb-3 px-4 flex items-center justify-between bg-[#E6F0F8]">
+        <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full active:bg-black/5">
+          <svg class="w-6 h-6 text-[#1E2B42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+        <div class="text-center">
+          <div class="text-[17px] font-bold text-[#1E2B42] leading-tight">お知らせ</div>
+          <div class="text-[12.5px] font-medium text-[#3B4F72]">千賀デンタル上野マルイ３階</div>
+        </div>
+        <div class="w-10"></div>
+      </header>
+      <div class="flex-1 scroll-area divide-y divide-[#E2E8F0]">
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="bg-[#13A89E] text-white text-[11px] font-bold px-2 py-0.5 rounded">医院より</span>
+            <span class="text-[12.5px] text-[#64748B]">2026年11月20日</span>
+          </div>
+          <h3 class="text-[15.5px] font-bold text-[#1E2B42]">年末年始の診療スケジュールについて</h3>
+          <p class="mt-1.5 text-[13.5px] text-[#475569] leading-relaxed">
+            当院は土日祝日も休まず診療しております。年末は12月30日（水）18:00まで診療いたします。お早めのご予約をお待ちしております。
+          </p>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="bg-[#2B85E4] text-white text-[11px] font-bold px-2 py-0.5 rounded">定期検診</span>
+            <span class="text-[12.5px] text-[#64748B]">2026年10月15日</span>
+          </div>
+          <h3 class="text-[15.5px] font-bold text-[#1E2B42]">定期メンテナンスのご案内</h3>
+          <p class="mt-1.5 text-[13.5px] text-[#475569] leading-relaxed">
+            お口の健康維持のため、3〜4ヶ月ごとのクリーニング・定期検診をおすすめしております。「予約/履歴」より24時間ご予約可能です。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SUBSCREEN: Medical Box ==================== -->
+    <div id="screen-medical-box" class="screen hidden-right" style="background-color: #FFFFFF;">
+      <header class="w-full pt-8 pb-3 px-4 flex items-center justify-between bg-[#E6F0F8]">
+        <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full active:bg-black/5">
+          <svg class="w-6 h-6 text-[#1E2B42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+        <div class="text-center">
+          <div class="text-[17px] font-bold text-[#1E2B42] leading-tight">Medical Box</div>
+          <div class="text-[12.5px] font-medium text-[#3B4F72]">千賀デンタル上野マルイ３階</div>
+        </div>
+        <div class="w-10"></div>
+      </header>
+      <div class="flex-1 scroll-area p-5">
+        <div class="bg-[#E6F1FC] rounded-[12px] p-4 mb-5 flex items-center gap-3">
+          <svg class="w-6 h-6 text-[#2B85E4] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <p class="text-[13px] text-[#24324A] leading-snug">診療時に撮影した口腔内写真や検査資料をいつでもご確認いただけます。</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="border border-[#E2E8F0] rounded-[12px] overflow-hidden shadow-sm">
+            <div class="h-28 bg-[#1E293B] flex flex-col items-center justify-center text-white p-3">
+              <svg class="w-10 h-10 text-[#38BDF8] mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 4c-2.5 0-4 2-4 5 0 4 2 11 4.5 11 1.5 0 2-3 4.5-3s3 3 4.5 3C19 20 21 13 21 9c0-3-1.5-5-4-5-2 0-3 1.2-5 1.2S9 4 7 4z"/></svg>
+              <span class="text-[11px] text-slate-300">パノラマレントゲン</span>
+            </div>
+            <div class="p-2.5 bg-white">
+              <div class="text-[12px] font-bold text-[#1E2B42]">2026年10月9日</div>
+              <div class="text-[11px] text-[#64748B]">担当：財間大貴</div>
+            </div>
+          </div>
+          <div class="border border-[#E2E8F0] rounded-[12px] overflow-hidden shadow-sm">
+            <div class="h-28 bg-[#EBF3FA] flex flex-col items-center justify-center text-[#2B85E4] p-3">
+              <svg class="w-10 h-10 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10h10M7 14h6"/></svg>
+              <span class="text-[11px] font-medium">歯周組織検査表</span>
+            </div>
+            <div class="p-2.5 bg-white">
+              <div class="text-[12px] font-bold text-[#1E2B42]">2026年10月9日</div>
+              <div class="text-[11px] text-[#64748B]">担当：財間大貴</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SUBSCREEN: 家族登録 ==================== -->
+    <div id="screen-family" class="screen hidden-right" style="background-color: #FFFFFF;">
+      <header class="w-full pt-8 pb-3 px-4 flex items-center justify-between bg-[#E6F0F8]">
+        <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full active:bg-black/5">
+          <svg class="w-6 h-6 text-[#1E2B42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+        <div class="text-center">
+          <div class="text-[17px] font-bold text-[#1E2B42] leading-tight">家族登録</div>
+          <div class="text-[12.5px] font-medium text-[#3B4F72]">千賀デンタル上野マルイ３階</div>
+        </div>
+        <div class="w-10"></div>
+      </header>
+      <div class="flex-1 scroll-area p-5">
+        <p class="text-[13.5px] text-[#4E6182] mb-4">タップすると表示する診察券を切り替えられます。</p>
+        <div id="familyList" class="space-y-3"></div>
+        <button onclick="addDemoFamilyMember()" class="mt-6 w-full h-[48px] rounded-full border border-[#0D6EBD] text-[#0D6EBD] font-bold text-[14.5px] active:bg-[#F0F7FF]">
+          ＋ ご家族の診察券を追加する
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== OVERLAY 1: iOS PHONE ACTION SHEET ==================== -->
+    <div id="phoneActionSheet" class="fixed inset-0 z-50 flex flex-col justify-end sheet-hidden" style="max-width: 430px; margin: 0 auto;">
+      <div onclick="closePhoneSheet()" class="sheet-backdrop absolute inset-0 bg-black/45"></div>
+      <div class="sheet-panel relative z-10 px-2.5 pb-6 space-y-2">
+        <a href="tel:05017855898" onclick="closePhoneSheet()" class="w-full h-[58px] bg-white/95 backdrop-blur rounded-[14px] flex items-center justify-center gap-3.5 shadow-lg active:bg-gray-100">
+          <svg class="w-6 h-6 text-[#6B7280]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
+          </svg>
+          <span class="text-[20px] font-normal text-[#007AFF] tracking-tight">発信 050 1785 5898</span>
+        </a>
+
+        <button onclick="closePhoneSheet()" class="w-full h-[58px] bg-white rounded-[14px] flex items-center justify-center shadow-lg active:bg-gray-100">
+          <span class="text-[20px] font-bold text-[#007AFF]">キャンセル</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== OVERLAY 2: CHECK-IN MODAL ==================== -->
+    <div id="checkinModal" class="hidden fixed inset-0 z-50 bg-[#0F172A]/95 text-white flex flex-col justify-between p-6" style="max-width: 430px; margin: 0 auto;">
+      <div class="pt-4 flex items-center justify-between">
+        <span class="text-[16px] font-bold">来院チェックイン</span>
+        <button onclick="closeCheckinModal()" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white">✕</button>
+      </div>
+
+      <div class="flex flex-col items-center text-center">
+        <p class="text-[14px] text-slate-200 mb-6">受付カウンターのチェックインQRコードを枠内に合わせてください</p>
+        <div class="w-[220px] h-[220px] rounded-[20px] border-2 border-white/40 relative overflow-hidden bg-slate-800/70 flex items-center justify-center">
+          <div class="absolute top-3 left-3 w-7 h-7 border-t-4 border-l-4 border-[#13A89E] rounded-tl"></div>
+          <div class="absolute top-3 right-3 w-7 h-7 border-t-4 border-r-4 border-[#13A89E] rounded-tr"></div>
+          <div class="absolute bottom-3 left-3 w-7 h-7 border-b-4 border-l-4 border-[#13A89E] rounded-bl"></div>
+          <div class="absolute bottom-3 right-3 w-7 h-7 border-b-4 border-r-4 border-[#13A89E] rounded-br"></div>
+          <div class="animate-scan absolute top-6 inset-x-5 h-[2.5px] bg-[#13A89E] shadow-[0_0_12px_#13A89E]"></div>
+          <span class="text-[12px] text-slate-400">カメラ起動中...</span>
+        </div>
+        <button onclick="completeCheckinDemo()" class="mt-8 px-6 py-3 rounded-full bg-[#13A89E] text-white font-bold text-[14.5px] shadow-lg active:scale-95 transition-transform">
+          受付QR読み取りをシミュレート
+        </button>
+      </div>
+
+      <div class="pb-4 text-center text-[12px] text-slate-400">
+        千賀デンタル上野マルイ３階
+      </div>
+    </div>
+
+    <!-- ==================== OVERLAY 3: NEW BOOKING MODAL ==================== -->
+    <div id="newBookingModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end justify-center" style="max-width: 430px; margin: 0 auto;">
+      <div class="w-full bg-white rounded-t-[24px] p-6 pb-8 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-[18px] font-bold text-[#1E2B42]">新規予約</h3>
+          <button onclick="closeNewBookingModal()" class="w-8 h-8 rounded-full bg-[#F1F5F9] text-[#475569] flex items-center justify-center">✕</button>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-[12.5px] font-bold text-[#4E6182] mb-1">ご希望日</label>
+            <input type="date" id="bookingDateInput" value="2026-12-10" class="w-full h-[44px] px-3.5 rounded-[10px] border border-[#CBD5E1] text-[15px] text-[#1E2B42]" />
+          </div>
+
+          <div>
+            <label class="block text-[12.5px] font-bold text-[#4E6182] mb-1">ご希望時間</label>
+            <select id="bookingTimeInput" class="w-full h-[44px] px-3.5 rounded-[10px] border border-[#CBD5E1] text-[15px] text-[#1E2B42] bg-white">
+              <option value="10:30~">10:30~</option>
+              <option value="11:30~">11:30~</option>
+              <option value="13:00~" selected>13:00~</option>
+              <option value="15:00~">15:00~</option>
+              <option value="17:00~">17:00~</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[12.5px] font-bold text-[#4E6182] mb-1">担当医・担当衛生士</label>
+            <select id="bookingStaffInput" class="w-full h-[44px] px-3.5 rounded-[10px] border border-[#CBD5E1] text-[15px] text-[#1E2B42] bg-white">
+              <option value="財間大貴" selected>財間大貴</option>
+              <option value="担当①">担当①</option>
+              <option value="指名なし">指名なし</option>
+            </select>
+          </div>
+
+          <button onclick="submitNewBooking()" class="mt-2 w-full h-[50px] rounded-full bg-[#0D6EBD] text-white font-bold text-[15.5px] shadow-md active:scale-[0.99]">
+            この内容で予約する
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== OVERLAY 4: INFO MODAL ==================== -->
+    <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-5" style="max-width: 430px; margin: 0 auto;">
+      <div class="w-full bg-white rounded-[18px] p-5 shadow-xl">
+        <h3 id="infoModalTitle" class="text-[17px] font-bold text-[#1E2B42] mb-2.5"></h3>
+        <p id="infoModalBody" class="text-[14px] text-[#475569] leading-relaxed whitespace-pre-line"></p>
+        <button onclick="closeInfoModal()" class="mt-5 w-full h-[44px] rounded-full bg-[#0D6EBD] text-white font-bold text-[14.5px]">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE MANAGEMENT ====================
+    const state = {
+      activeMainTab: 'home',
+      navStack: [],
+      patients: [
+        { id: '977', name: '藤田 裕介', relation: '本人' }
+      ],
+      currentPatientIndex: 0,
+      upcomingBookings: [],
+      visitHistory: [
+        { date: '2026年10月9日 (金) 13:00~', staff: '財間大貴' },
+        { date: '2026年9月29日 (火) 13:00~', staff: '財間大貴' },
+        { date: '2025年9月25日 (木) 10:30~', staff: '財間大貴' },
+        { date: '2025年9月9日 (火) 12:30~', staff: '財間大貴' },
+        { date: '2025年8月14日 (木) 15:00~', staff: '担当①' },
+        { date: '2025年8月14日 (木) 14:30~', staff: '財間大貴' },
+        { date: '2025年7月30日 (水) 10:00~', staff: '財間大貴' }
+      ]
+    };
+
+    // ==================== INITIALIZATION ====================
+    function initApp() {
+      renderPatientInfo();
+      renderVisitHistory();
+      renderBookingsList();
+      renderFamilyList();
+    }
+
+    function renderPatientInfo() {
+      const p = state.patients[state.currentPatientIndex];
+      document.getElementById('homePatientName').textContent = p.name;
+      document.getElementById('homePatientId').textContent = p.id;
+      document.getElementById('qrPatientName').textContent = p.name;
+      document.getElementById('bhPatientName').textContent = p.name;
+      document.getElementById('bhPatientId').textContent = p.id;
+      document.getElementById('vhPatientName').textContent = p.name;
+      document.getElementById('vhPatientId').textContent = p.id;
+    }
+
+    // ==================== NAVIGATION HIERARCHY ====================
+    function switchMainTab(tab) {
+      state.activeMainTab = tab;
+      while (state.navStack.length > 0) {
+        const id = state.navStack.pop();
+        document.getElementById(id).classList.add('hidden-right');
+        document.getElementById(id).classList.remove('active');
+      }
+
+      const homeScreen = document.getElementById('screen-home');
+      const mypageScreen = document.getElementById('screen-mypage');
+      const lineLeft = document.getElementById('tabLineLeft');
+      const lineRight = document.getElementById('tabLineRight');
+      const iconHome = document.getElementById('tabIconHome');
+      const labelHome = document.getElementById('tabLabelHome');
+      const iconMypage = document.getElementById('tabIconMypage');
+      const labelMypage = document.getElementById('tabLabelMypage');
+
+      if (tab === 'home') {
+        homeScreen.classList.remove('hidden-tab');
+        homeScreen.classList.add('active');
+        mypageScreen.classList.add('hidden-tab');
+        mypageScreen.classList.remove('active');
+
+        lineLeft.classList.remove('opacity-0');
+        lineRight.classList.add('opacity-0');
+        iconHome.classList.replace('text-[#4B5B76]', 'text-[#2190AC]');
+        labelHome.classList.replace('text-[#4B5B76]', 'text-[#2190AC]');
+        iconMypage.classList.replace('text-[#2190AC]', 'text-[#4B5B76]');
+        labelMypage.classList.replace('text-[#2190AC]', 'text-[#4B5B76]');
+      } else {
+        mypageScreen.classList.remove('hidden-tab');
+        mypageScreen.classList.add('active');
+        homeScreen.classList.add('hidden-tab');
+        homeScreen.classList.remove('active');
+
+        lineLeft.classList.add('opacity-0');
+        lineRight.classList.remove('opacity-0');
+        iconMypage.classList.replace('text-[#4B5B76]', 'text-[#2190AC]');
+        labelMypage.classList.replace('text-[#4B5B76]', 'text-[#2190AC]');
+        iconHome.classList.replace('text-[#2190AC]', 'text-[#4B5B76]');
+        labelHome.classList.replace('text-[#2190AC]', 'text-[#4B5B76]');
+      }
+    }
+
+    function navigateTo(screenId) {
+      const target = document.getElementById(screenId);
+      if (!target) return;
+      target.classList.remove('hidden-right');
+      target.classList.add('active');
+      state.navStack.push(screenId);
+
+      if (screenId === 'screen-notices') {
+        const dot = document.getElementById('noticeBadgeDot');
+        if (dot) dot.classList.add('hidden');
+      }
+    }
+
+    function goBack() {
+      if (state.navStack.length === 0) return;
+      const currentId = state.navStack.pop();
+      const currentEl = document.getElementById(currentId);
+      if (currentEl) {
+        currentEl.classList.remove('active');
+        currentEl.classList.add('hidden-right');
+      }
+    }
+
+    // ==================== BOOKING & HISTORY LOGIC ====================
+    function openBookingHistory(initialTab) {
+      switchBookingTab(initialTab || 'bookings');
+      navigateTo('screen-booking-history');
+    }
+
+    function switchBookingTab(tab) {
+      const btnBookings = document.getElementById('segTabBookings');
+      const btnHistory = document.getElementById('segTabHistory');
+      const panelBookings = document.getElementById('panelBookings');
+      const panelHistory = document.getElementById('panelHistory');
+
+      if (tab === 'bookings') {
+        btnBookings.className = 'py-2 rounded-[7px] text-[14.5px] font-bold bg-[#0D6EBD] text-white shadow-sm transition-all';
+        btnHistory.className = 'py-2 rounded-[7px] text-[14.5px] font-bold text-[#42526E] transition-all';
+        panelBookings.classList.remove('hidden');
+        panelHistory.classList.add('hidden');
+      } else {
+        btnHistory.className = 'py-2 rounded-[7px] text-[14.5px] font-bold bg-[#0D6EBD] text-white shadow-sm transition-all';
+        btnBookings.className = 'py-2 rounded-[7px] text-[14.5px] font-bold text-[#42526E] transition-all';
+        panelHistory.classList.remove('hidden');
+        panelBookings.classList.add('hidden');
+      }
+    }
+
+    function renderVisitHistory() {
+      const container = document.getElementById('visitHistoryItems');
+      container.innerHTML = state.visitHistory.map(item => `
+        <div class="px-4 py-3.5 space-y-2.5 bg-white">
+          <div class="flex items-center gap-3">
+            <span class="w-[74px] py-1 rounded-[5px] bg-[#E5E8F0] text-[#4A5568] text-[12px] font-bold text-center flex-shrink-0">予約日時</span>
+            <span class="text-[15px] font-medium text-[#24324A] tracking-tight">${item.date}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-[74px] py-1 rounded-[5px] bg-[#E5E8F0] text-[#4A5568] text-[12px] font-bold text-center flex-shrink-0">担当者</span>
+            <span class="text-[15px] font-medium text-[#24324A]">${item.staff}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBookingsList() {
+      const container = document.getElementById('bookingsListContainer');
+      const homeStatus = document.getElementById('homeBookingStatus');
+
+      if (state.upcomingBookings.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#EAEEF5] rounded-[8px] px-4 py-3 text-[15px] text-[#334155]">
+            予約情報がありません
+          </div>
+        `;
+        homeStatus.textContent = '現在の予約はありません';
+        homeStatus.className = 'mt-1.5 text-center text-[14.5px] font-bold text-[#24324A]';
+      } else {
+        const latest = state.upcomingBookings[0];
+        homeStatus.textContent = `次回予約：${latest.date}`;
+        homeStatus.className = 'mt-1.5 text-center text-[14px] font-bold text-[#0D6EBD]';
+
+        container.innerHTML = state.upcomingBookings.map((b, idx) => `
+          <div class="bg-[#E6F1FC] rounded-[10px] p-3.5 mb-2.5 flex items-center justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-white text-[#0D6EBD] text-[11.5px] font-bold">予約日時</span>
+                <span class="text-[14.5px] font-bold text-[#1E2B42]">${b.date}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-white text-[#4E6182] text-[11.5px] font-bold">担当者</span>
+                <span class="text-[13.5px] font-medium text-[#24324A]">${b.staff}</span>
+              </div>
+            </div>
+            <button onclick="cancelBooking(${idx})" class="text-[12px] font-bold text-[#DC2626] bg-white px-2.5 py-1.5 rounded-[6px] border border-[#FECACA]">
+              取消
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openNewBookingModal() {
+      document.getElementById('newBookingModal').classList.remove('hidden');
+    }
+
+    function closeNewBookingModal() {
+      document.getElementById('newBookingModal').classList.add('hidden');
+    }
+
+    function submitNewBooking() {
+      const rawDate = document.getElementById('bookingDateInput').value;
+      const time = document.getElementById('bookingTimeInput').value;
+      const staff = document.getElementById('bookingStaffInput').value;
+
+      if (!rawDate) return;
+      const d = new Date(rawDate + 'T00:00:00');
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      const formatted = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 (${days[d.getDay()]}) ${time}`;
+
+      state.upcomingBookings.unshift({ date: formatted, staff });
+      renderBookingsList();
+      closeNewBookingModal();
+      openInfoModal('予約完了', `${formatted}\n担当：${staff}\n\n上記の日時でご予約を承りました。診察券ホーム画面にも反映されています。`);
+    }
+
+    function cancelBooking(index) {
+      state.upcomingBookings.splice(index, 1);
+      renderBookingsList();
+    }
+
+    // ==================== PHONE SHEET & MODALS ====================
+    function openPhoneSheet() {
+      document.getElementById('phoneActionSheet').classList.remove('sheet-hidden');
+    }
+
+    function closePhoneSheet() {
+      document.getElementById('phoneActionSheet').classList.add('sheet-hidden');
+    }
+
+    function openCheckinModal() {
+      document.getElementById('checkinModal').classList.remove('hidden');
+    }
+
+    function closeCheckinModal() {
+      document.getElementById('checkinModal').classList.add('hidden');
+    }
+
+    function completeCheckinDemo() {
+      closeCheckinModal();
+      const p = state.patients[state.currentPatientIndex];
+      openInfoModal('チェックイン完了', `${p.name} 様（診察券番号：${p.id}）\n\n千賀デンタル上野マルイ３階の来院受付が完了しました。待合室にてお呼び出しまで少々お待ちください。`);
+    }
+
+    function openInfoModal(title, body) {
+      document.getElementById('infoModalTitle').textContent = title;
+      document.getElementById('infoModalBody').textContent = body;
+      document.getElementById('infoModal').classList.remove('hidden');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('infoModal').classList.add('hidden');
+    }
+
+    // ==================== MY PAGE AUTH & FAMILY ====================
+    function signInWith(provider) {
+      document.getElementById('authButtonsContainer').classList.add('hidden');
+      document.getElementById('authStatusBanner').classList.remove('hidden');
+      document.getElementById('authProviderText').textContent = `${provider}アカウント連携中（診察券番号：977）`;
+      openInfoModal('アカウント連携完了', `${provider}アカウントと診察券番号「977」の連携が完了しました。機種変更時もデータを引き継げます。`);
+    }
+
+    function logoutAccount() {
+      document.getElementById('authButtonsContainer').classList.remove('hidden');
+      document.getElementById('authStatusBanner').classList.add('hidden');
+    }
+
+    function renderFamilyList() {
+      const container = document.getElementById('familyList');
+      container.innerHTML = state.patients.map((p, idx) => {
+        const active = idx === state.currentPatientIndex;
+        return `
+          <button onclick="selectFamilyMember(${idx})" class="w-full p-4 rounded-[14px] border ${active ? 'border-[#13A89E] bg-[#EBF7F6]' : 'border-[#E2E8F0] bg-white'} flex items-center justify-between text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-[#33425B] flex items-center justify-center text-white font-bold">
+                ${p.name.charAt(0)}
+              </div>
+              <div>
+                <div class="text-[15.5px] font-bold text-[#1E2B42]">${p.name} 様 <span class="text-[11.5px] font-normal text-[#64748B]">(${p.relation})</span></div>
+                <div class="text-[13px] text-[#4E6182]">診察券番号：${p.id}</div>
+              </div>
+            </div>
+            ${active ? '<span class="text-[12px] font-bold text-[#13A89E]">表示中</span>' : '<span class="text-[12px] text-[#2B85E4]">切替</span>'}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectFamilyMember(idx) {
+      state.currentPatientIndex = idx;
+      renderPatientInfo();
+      renderFamilyList();
+      goBack();
+    }
+
+    function addDemoFamilyMember() {
+      if (state.patients.length >= 3) {
+        openInfoModal('家族登録', 'デモ環境では最大3名まで登録できます。');
+        return;
+      }
+      const nextNum = 977 + state.patients.length;
+      const sampleNames = ['藤田 結衣', '藤田 翔太'];
+      const sampleRelations = ['配偶者', 'お子様'];
+      const i = state.patients.length - 1;
+      state.patients.push({
+        id: String(nextNum),
+        name: sampleNames[i],
+        relation: sampleRelations[i]
+      });
+      renderFamilyList();
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
